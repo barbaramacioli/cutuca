@@ -1,10 +1,17 @@
 package br.edu.proo.orkutfit;
 
-/**
- * Hello world!
- */
+import java.sql.Connection;
+import java.sql.SQLException;
+
+import br.edu.proo.orkutfit.util.ConnectionFactory;
+
 public class App {
+
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        try (Connection conexao = ConnectionFactory.getInstance().getConnection()) {
+            System.out.println("Conectado ao MySQL " + conexao.getMetaData().getDatabaseProductVersion());
+        } catch (SQLException e) {
+            System.out.println("Falha ao conectar: " + e.getMessage());
+        }
     }
 }
