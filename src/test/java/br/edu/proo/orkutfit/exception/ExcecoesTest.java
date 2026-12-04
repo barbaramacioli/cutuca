@@ -20,8 +20,8 @@ class ExcecoesTest {
     void todasDevemSerCapturadasComoOrkutfitException() {
         OrkutfitException excecao = new CheckInDuplicadoException();
 
-        assertInstanceOf(OrkutfitException.class, excecao);
-        assertEquals("Você já fez check-in hoje.", excecao.getMessage());
+        OrkutfitException excecaoCapturada = assertInstanceOf(OrkutfitException.class, excecao);
+        assertEquals("Você já fez check-in hoje.", excecaoCapturada.getMessage());
     }
 
     @Test
