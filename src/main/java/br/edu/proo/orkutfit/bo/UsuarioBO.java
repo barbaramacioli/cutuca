@@ -33,7 +33,7 @@ public class UsuarioBO {
         validarEmail(email);
         validarSenha(senha);
 
-        if (usuarioDAO.buscarPorEmail.isPresent()) {
+        if (usuarioDAO.buscarPorEmail(email).isPresent()) {
             throw new EmailUtilizadoException(email.trim().toLowerCase());
         }
 
@@ -54,5 +54,34 @@ public class UsuarioBO {
             throw new CredenciaisInvalidasException();
         }
         return usuario;
+    }
+
+    private void validarNome(String nome) throws ValidacaoException {
+        if (estaVazio(nome)) {
+            throw new ValidacaoException("Informe o nome.");
+        }
+        if (nome.trim().length() > TAMANHO_MAXIMO_NOME) {
+            throw new ValidacaoException("O nome pode ter no máximo " + TAMANHO_MAXIMO_NOME + " caracteres.");
+        }
+    }
+
+    private void validarEmail(String email) throws ValidacaoException {
+        if (estaVazio(email)) {
+            throw new ValidacaoException("Informe o e-mail.");
+        }
+        String limpo = email.trim();
+        if (limpo.length() > TAMANHO_MAXIMO_EMAIL || !FORMATO_EMAIL.matcher(limpo).matches()) {
+            throw new ValidacaoException("E-mail inválido.");
+        }
+    }
+
+    private void validarSenha(String senha) throws ValidacaoException {
+        if (senha == null || senha.length() < TAMANHO_MINIMO_SENHA) {
+            throw new ValidacaoException("A senha deve ter pelo menos " + TAMANHO_MINIMO_SENHA + " caracteres.");
+        }
+    }
+
+    private boolean estaVazio(String texto) {
+        return texto == null || texto.isBlank();
     }
 }
