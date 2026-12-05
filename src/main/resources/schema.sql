@@ -1,5 +1,5 @@
 -- =====================================================
--- Orkutfit - criação das tabelas
+-- Cutuca - criação das tabelas
 -- Os DROP vêm na ordem inversa por causa das chaves estrangeiras
 -- =====================================================
 DROP TABLE IF EXISTS post_grupo;
