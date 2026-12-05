@@ -40,4 +40,19 @@ public class UsuarioBO {
         OrkuteiroVO novo = new OrkuteiroVO(nome, email, SenhaUtil.gerarHash(senha));
         return usuarioDAO.inserir(novo);
     }
+
+    public OrkuteiroVO autenticar(String email, String senha)
+            throws CredenciaisInvalidasException, PersistenciaException {
+        if (estaVazio(email) || estaVazio(senha)) {
+            throw new CredenciaisInvalidasException();
+        }
+
+        OrkuteiroVO usuario = usuarioDAO.buscarPorEmail(email)
+                .orElseThrow(CredenciaisInvalidasException::new);
+
+        if (!SenhaUtil.confere(senha, usuario.getSenhaHash())) {
+            throw new CredenciaisInvalidasException();
+        }
+        return usuario;
+    }
 }
