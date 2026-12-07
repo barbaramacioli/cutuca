@@ -23,6 +23,7 @@ class UsuarioDAOTest {
     private UsuarioDAO dao;
 
     @BeforeEach
+    @SuppressWarnings("unused")
     void prepararBanco() throws SQLException, IOException {
         BancoTeste.recriarTabelas();
         dao = new UsuarioDAO();

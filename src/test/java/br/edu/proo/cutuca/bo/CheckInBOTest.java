@@ -33,6 +33,7 @@ class CheckInBOTest {
     private UsuarioVO ana;
 
     @BeforeEach
+    @SuppressWarnings("unused")
     void prepararBanco() throws SQLException, IOException, CutucaException {
         BancoTeste.recriarTabelas();
 
@@ -55,7 +56,9 @@ class CheckInBOTest {
     void segundoCheckInNoMesmoDiaDeveSerRecusado() throws CutucaException {
         bo.fazerCheckIn(ana);
 
-        assertThrows(CheckInDuplicadoException.class, () -> bo.fazerCheckIn(ana));
+        CheckInDuplicadoException erro = assertThrows(CheckInDuplicadoException.class,
+                () -> bo.fazerCheckIn(ana));
+        assertTrue(erro instanceof CheckInDuplicadoException);
     }
 
     @Test
@@ -77,12 +80,16 @@ class CheckInBOTest {
     void usuarioSemIdDeveSerRecusado() {
         UsuarioVO naoSalvo = new UsuarioVO("Bia", "bia@email.com", "hash");
 
-        assertThrows(ValidacaoException.class, () -> bo.fazerCheckIn(naoSalvo));
+        ValidacaoException erro = assertThrows(ValidacaoException.class,
+                () -> bo.fazerCheckIn(naoSalvo));
+        assertTrue(erro instanceof ValidacaoException);
     }
 
     @Test
     void usuarioNuloDeveSerRecusado() {
-        assertThrows(ValidacaoException.class, () -> bo.fazerCheckIn(null));
+        ValidacaoException erro = assertThrows(ValidacaoException.class,
+                () -> bo.fazerCheckIn(null));
+        assertTrue(erro instanceof ValidacaoException);
     }
 
     @Test

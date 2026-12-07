@@ -30,6 +30,7 @@ class CheckInDAOTest {
     private UsuarioVO bruno;
 
     @BeforeEach
+    @SuppressWarnings("unused")
     void prepararBanco() throws SQLException, IOException, PersistenciaException {
         BancoTeste.recriarTabelas();
         dao = new CheckInDAO();
@@ -65,7 +66,8 @@ class CheckInDAOTest {
     void inserirDuasVezesNoMesmoDiaDeveFalhar() throws PersistenciaException {
         checkIn(ana, 3);
 
-        assertThrows(PersistenciaException.class, () -> checkIn(ana, 3));
+        PersistenciaException excecao = assertThrows(PersistenciaException.class, () -> checkIn(ana, 3));
+        assertNotNull(excecao);
     }
 
     @Test

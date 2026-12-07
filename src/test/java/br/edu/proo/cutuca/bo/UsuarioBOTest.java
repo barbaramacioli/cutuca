@@ -11,8 +11,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import br.edu.proo.cutuca.exception.CredenciaisInvalidasException;
-import br.edu.proo.cutuca.exception.EmailUtilizadoException;
 import br.edu.proo.cutuca.exception.CutucaException;
+import br.edu.proo.cutuca.exception.EmailUtilizadoException;
 import br.edu.proo.cutuca.exception.ValidacaoException;
 import br.edu.proo.cutuca.util.BancoTeste;
 import br.edu.proo.cutuca.vo.UsuarioVO;
@@ -22,6 +22,7 @@ class UsuarioBOTest {
     private UsuarioBO bo;
 
     @BeforeEach
+    @SuppressWarnings("unused")
     void prepararBanco() throws SQLException, IOException {
         BancoTeste.recriarTabelas();
         bo = new UsuarioBO();

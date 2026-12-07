@@ -25,7 +25,9 @@ class CheckInVOTest {
 
     @Test
     void usuarioNuloLancaExcecao() {
-        assertThrows(NullPointerException.class, () -> new CheckInVO(null));
+        NullPointerException excecao = assertThrows(
+                NullPointerException.class, () -> new CheckInVO(null));
+        assertEquals(NullPointerException.class, excecao.getClass());
     }
 
     @Test
