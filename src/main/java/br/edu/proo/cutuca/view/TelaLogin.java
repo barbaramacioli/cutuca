@@ -1,10 +1,6 @@
 package br.edu.proo.cutuca.view;
 
-import br.edu.proo.cutuca.bo.UsuarioBO;
-import br.edu.proo.cutuca.exception.CredenciaisInvalidasException;
-import br.edu.proo.cutuca.exception.PersistenciaException;
-import br.edu.proo.cutuca.util.Sessao;
-import br.edu.proo.cutuca.vo.UsuarioVO;
+import java.awt.GridLayout;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -14,7 +10,12 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-import java.awt.GridLayout;
+
+import br.edu.proo.cutuca.bo.UsuarioBO;
+import br.edu.proo.cutuca.exception.CredenciaisInvalidasException;
+import br.edu.proo.cutuca.exception.PersistenciaException;
+import br.edu.proo.cutuca.util.Sessao;
+import br.edu.proo.cutuca.vo.UsuarioVO;
 
 public class TelaLogin extends JFrame {
 
@@ -57,7 +58,8 @@ public class TelaLogin extends JFrame {
         try {
             UsuarioVO usuario = usuarioBO.autenticar(email, senha);
             Sessao.iniciar(usuario);
-            JOptionPane.showMessageDialog(this, "Bem-vindo(a), " + usuario.getNome() + "!");
+            new TelaPrincipal(usuario).setVisible(true);
+            dispose();
         } catch (CredenciaisInvalidasException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(),
                     "Não foi possível entrar", JOptionPane.WARNING_MESSAGE);
