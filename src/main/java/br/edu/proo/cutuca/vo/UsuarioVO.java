@@ -44,7 +44,7 @@ public class UsuarioVO {
         return nome;
     }
 
-    public void setNome(String nome) {
+    public final void setNome(String nome) {
         this.nome = Objects.requireNonNull(nome, "nome é obrigatório").trim();
     }
 
@@ -52,7 +52,7 @@ public class UsuarioVO {
         return email;
     }
 
-    public void setEmail(String email) {
+    public final void setEmail(String email) {
         this.email = Objects.requireNonNull(email, "email é obrigatório").trim().toLowerCase();
     }
 
@@ -60,7 +60,7 @@ public class UsuarioVO {
         return senhaHash;
     }
 
-    public void setSenhaHash(String senhaHash) {
+    public final void setSenhaHash(String senhaHash) {
         this.senhaHash = Objects.requireNonNull(senhaHash, "senhaHash é obrigatória");
     }
 
