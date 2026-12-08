@@ -39,7 +39,7 @@ class RegrasDeRecadoTest {
     private RegraDeRecado amigoSemCheckIn;
 
     @BeforeEach
-    @SuppressWarnings("unused") // chamado pelo JUnit antes de cada teste
+    @SuppressWarnings("unused")
     void prepararBanco() throws SQLException, IOException, PersistenciaException {
         BancoTeste.recriarTabelas();
 

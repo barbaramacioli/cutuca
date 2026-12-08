@@ -76,7 +76,7 @@ public class TelaPrincipal extends JFrame {
         JButton botaoGrupos = new JButton("Grupos");
         botaoGrupos.addActionListener(e -> {
             new TelaGrupos(this, usuario).setVisible(true);
-            atualizarTela(); // amizades podem ter mudado na tela de grupos
+            atualizarTela();
         });
 
         JButton botaoDescanso = new JButton("Dias de descanso");

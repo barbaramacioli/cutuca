@@ -143,7 +143,7 @@ public class UsuarioDAO implements GenericDAO<UsuarioVO, Long> {
 
     public void salvarDiasDescanso(Long usuarioId, Set<DayOfWeek> dias) throws PersistenciaException {
         try (Connection conexao = fabrica.getConnection()) {
-            conexao.setAutoCommit(false); // transação: tudo ou nada
+            conexao.setAutoCommit(false);
             try (PreparedStatement apagar = conexao.prepareStatement(SQL_APAGAR_DESCANSO); PreparedStatement inserir = conexao.prepareStatement(SQL_INSERIR_DESCANSO)) {
 
                 apagar.setLong(1, usuarioId);

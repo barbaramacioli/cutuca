@@ -376,7 +376,7 @@ public class TelaGrupos extends JDialog {
             }
             int posicao = listaMembros.getSelectedIndex();
             mostrarMembros(grupo);
-            listaMembros.setSelectedIndex(posicao); // mantém o mesmo membro selecionado
+            listaMembros.setSelectedIndex(posicao);
         } catch (ValidacaoException | SemConexaoException e) {
             avisar(e.getMessage());
         } catch (PersistenciaException e) {

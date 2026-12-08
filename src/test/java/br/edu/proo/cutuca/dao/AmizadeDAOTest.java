@@ -77,7 +77,7 @@ class AmizadeDAOTest {
     @Test
     void listarAmigosDeveTrazerOOutroLadoEmOrdemDeNome() throws PersistenciaException {
         dao.inserir(new AmizadeVO(ana, carla));
-        dao.inserir(new AmizadeVO(bruno, ana)); // Bruno adicionou a Ana
+        dao.inserir(new AmizadeVO(bruno, ana));
 
         List<UsuarioVO> amigosDaAna = dao.listarAmigos(ana.getId());
 

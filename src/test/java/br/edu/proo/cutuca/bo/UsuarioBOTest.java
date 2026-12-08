@@ -12,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -134,8 +133,6 @@ class UsuarioBOTest {
         assertNotNull(erro);
     }
 
-        // ---------- Busca ----------
-
     @Test
     void buscaDeveAcharPorParteDoNomeSemDiferenciarMaiusculas() throws CutucaException {
         UsuarioVO ana = bo.cadastrar("Ana", "ana@email.com", "123456");
@@ -168,6 +165,9 @@ class UsuarioBOTest {
     void termoComMenosDe2LetrasDeveSerRecusado() throws CutucaException {
         UsuarioVO ana = bo.cadastrar("Ana", "ana@email.com", "123456");
 
-        assertThrows(ValidacaoException.class, () -> bo.buscarUsuarios("a", ana));
+        ValidacaoException erro = assertThrows(ValidacaoException.class,
+            () -> bo.buscarUsuarios("a", ana));
+
+        assertNotNull(erro);
     }
 }
