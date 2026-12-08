@@ -175,9 +175,16 @@ public class TelaPrincipal extends JFrame {
     private void atualizarTela() {
         try {
             boolean feitoHoje = checkInBO.fezCheckInHoje(usuario);
-            rotuloStatus.setText(feitoHoje
-                    ? "Check-in de hoje feito. Bom treino!"
-                    : "Você ainda não fez check-in hoje.");
+            boolean descansoHoje = usuario.estaDeDescanso(LocalDate.now());
+            if (feitoHoje) {
+                rotuloStatus.setText(descansoHoje
+                        ? "Treinou no dia de descanso. Ponto extra no ranking!"
+                        : "Check-in de hoje feito. Bom treino!");
+            } else {
+                rotuloStatus.setText(descansoHoje
+                        ? "Hoje é seu dia de descanso. Se treinar, o check-in conta."
+                        : "Você ainda não fez check-in hoje.");
+            }
             botaoCheckIn.setEnabled(!feitoHoje);
             botaoCheckIn.setText(feitoHoje ? "Feito hoje" : "Fazer check-in");
 
