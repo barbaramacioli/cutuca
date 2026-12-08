@@ -3,6 +3,7 @@ package br.edu.proo.cutuca.view;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -61,8 +62,15 @@ public class TelaPrincipal extends JFrame {
         JLabel saudacao = new JLabel("Olá, " + usuario.getNome() + "!");
         saudacao.setFont(saudacao.getFont().deriveFont(Font.BOLD, 18f));
 
+        JButton botaoDescanso = new JButton("Dias de descanso");
+        botaoDescanso.addActionListener(e -> new TelaDiasDescanso(this, usuario).setVisible(true));
+
         JButton botaoSair = new JButton("Sair");
         botaoSair.addActionListener(e -> sair());
+
+        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        botoes.add(botaoDescanso);
+        botoes.add(botaoSair);
 
         painel.add(saudacao, BorderLayout.WEST);
         painel.add(botaoSair, BorderLayout.EAST);
