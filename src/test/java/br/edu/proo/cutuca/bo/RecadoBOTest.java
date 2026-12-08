@@ -3,11 +3,13 @@ package br.edu.proo.cutuca.bo;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -18,11 +20,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import br.edu.proo.cutuca.bo.regra.RegraAmigoSemCheckIn;
+import br.edu.proo.cutuca.bo.regra.RegraDiaDeDescanso;
 import br.edu.proo.cutuca.bo.regra.RegraSomenteAmigos;
 import br.edu.proo.cutuca.dao.AmizadeDAO;
 import br.edu.proo.cutuca.dao.CheckInDAO;
 import br.edu.proo.cutuca.dao.RecadoDAO;
 import br.edu.proo.cutuca.dao.UsuarioDAO;
+import br.edu.proo.cutuca.exception.AmigoEmDiaDeDescansoException;
 import br.edu.proo.cutuca.exception.AmigoJaFezCheckInException;
 import br.edu.proo.cutuca.exception.CutucaException;
 import br.edu.proo.cutuca.exception.SemConexaoException;
@@ -79,7 +83,7 @@ class RecadoBOTest {
         checkInDAO.inserir(new CheckInVO(null, bruno, HOJE, LocalTime.of(6, 30)));
 
         AmigoJaFezCheckInException erro = assertThrows(AmigoJaFezCheckInException.class,
-            () -> bo.escreverRecado(ana, bruno, "Cadê você?"));
+                () -> bo.escreverRecado(ana, bruno, "Cadê você?"));
         assertNotNull(erro);
     }
 
@@ -104,7 +108,7 @@ class RecadoBOTest {
         assertNotNull(bo.escreverRecado(ana, bruno, "a".repeat(280)).getId());
 
         ValidacaoException erro = assertThrows(ValidacaoException.class,
-            () -> bo.escreverRecado(ana, bruno, "a".repeat(281)));
+                () -> bo.escreverRecado(ana, bruno, "a".repeat(281)));
         assertNotNull(erro);
     }
 
@@ -134,5 +138,24 @@ class RecadoBOTest {
 
         assertEquals(2, bo.listarMural(bruno).size());
         assertEquals(1, bo.listarMural(ana).size());
+    }
+
+    @Test
+    void novaRegraNaListaMudaOResultadoSemMudarOBO() throws CutucaException {
+        UsuarioDAO usuarioDAO = new UsuarioDAO();
+        bruno.setDiasDescanso(Set.of(DayOfWeek.SUNDAY));
+        usuarioDAO.atualizar(bruno);
+
+        Clock relogio = Clock.fixed(AGORA.atZone(FUSO).toInstant(), FUSO);
+        RecadoBO comDescanso = new RecadoBO(new RecadoDAO(),
+                List.of(new RegraSomenteAmigos(new AmizadeDAO()),
+                        new RegraAmigoSemCheckIn(checkInDAO),
+                        new RegraDiaDeDescanso(usuarioDAO)),
+                relogio);
+
+        assertNotNull(bo.escreverRecado(ana, bruno, "Bora!").getId());
+        AmigoEmDiaDeDescansoException erro = assertThrows(AmigoEmDiaDeDescansoException.class,
+                () -> comDescanso.escreverRecado(ana, bruno, "Bora!"));
+        assertNotNull(erro);
     }
 }

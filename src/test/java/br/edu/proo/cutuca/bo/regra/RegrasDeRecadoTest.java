@@ -2,9 +2,11 @@ package br.edu.proo.cutuca.bo.regra;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import br.edu.proo.cutuca.dao.AmizadeDAO;
 import br.edu.proo.cutuca.dao.CheckInDAO;
 import br.edu.proo.cutuca.dao.UsuarioDAO;
+import br.edu.proo.cutuca.exception.AmigoEmDiaDeDescansoException;
 import br.edu.proo.cutuca.exception.AmigoJaFezCheckInException;
 import br.edu.proo.cutuca.exception.PersistenciaException;
 import br.edu.proo.cutuca.exception.SemConexaoException;
@@ -102,5 +105,28 @@ class RegrasDeRecadoTest {
             }
         });
         assertEquals(AmigoJaFezCheckInException.class, erro.getClass());
+    }
+
+    @Test
+    void diaDeDescansoDeveBarrarACobranca() throws PersistenciaException {
+        UsuarioDAO usuarioDAO = new UsuarioDAO();
+        bruno.setDiasDescanso(Set.of(DayOfWeek.SUNDAY));
+        usuarioDAO.atualizar(bruno);
+        RegraDeRecado descanso = new RegraDiaDeDescanso(usuarioDAO);
+
+        AmigoEmDiaDeDescansoException erro = assertThrows(AmigoEmDiaDeDescansoException.class,
+                () -> descanso.validar(ana, bruno, HOJE));
+
+        assertEquals("Hoje é dia de descanso de Bruno. Deixe a pessoa descansar!", erro.getMessage());
+    }
+
+    @Test
+    void foraDoDiaDeDescansoACobrancaPassa() throws PersistenciaException {
+        UsuarioDAO usuarioDAO = new UsuarioDAO();
+        bruno.setDiasDescanso(Set.of(DayOfWeek.SUNDAY));
+        usuarioDAO.atualizar(bruno);
+        RegraDeRecado descanso = new RegraDiaDeDescanso(usuarioDAO);
+
+        assertDoesNotThrow(() -> descanso.validar(ana, bruno, HOJE.minusDays(1)));
     }
 }
