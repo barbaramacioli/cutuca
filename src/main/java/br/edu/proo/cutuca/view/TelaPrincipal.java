@@ -111,10 +111,18 @@ public class TelaPrincipal extends JFrame {
 
         JButton botaoMuralAmigo = new JButton("Abrir mural do amigo");
         botaoMuralAmigo.addActionListener(e -> abrirMuralDoAmigo());
+
         JButton botaoMeuMural = new JButton("Meu mural");
         botaoMeuMural.addActionListener(e -> new TelaMural(this, usuario, usuario).setVisible(true));
 
+        JButton botaoGerenciar = new JButton("Adicionar ou remover amigos");
+        botaoGerenciar.addActionListener(e -> {
+            new TelaAmigos(this, usuario).setVisible(true);
+            atualizarTela();
+        });
+
         JPanel botoes = new JPanel(new GridLayout(0, 1, 5, 5));
+        botoes.add(botaoGerenciar);
         botoes.add(botaoMuralAmigo);
         botoes.add(botaoMeuMural);
 

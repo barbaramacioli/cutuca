@@ -4,12 +4,15 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.time.DayOfWeek;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -129,5 +132,42 @@ class UsuarioBOTest {
             () -> bo.definirDiasDescanso(naoSalvo, Set.of(DayOfWeek.MONDAY)));
 
         assertNotNull(erro);
+    }
+
+        // ---------- Busca ----------
+
+    @Test
+    void buscaDeveAcharPorParteDoNomeSemDiferenciarMaiusculas() throws CutucaException {
+        UsuarioVO ana = bo.cadastrar("Ana", "ana@email.com", "123456");
+        bo.cadastrar("Mariana", "mari@email.com", "123456");
+        bo.cadastrar("Bruno", "bruno@email.com", "123456");
+        UsuarioVO carla = bo.cadastrar("Carla", "carla@email.com", "123456");
+
+        List<UsuarioVO> encontrados = bo.buscarUsuarios("ANA", carla);
+
+        assertEquals(List.of("Ana", "Mariana"), encontrados.stream().map(UsuarioVO::getNome).toList());
+        assertTrue(encontrados.contains(ana));
+    }
+
+    @Test
+    void buscaDeveAcharPorEmail() throws CutucaException {
+        bo.cadastrar("Bruno", "bruno@email.com", "123456");
+        UsuarioVO carla = bo.cadastrar("Carla", "carla@email.com", "123456");
+
+        assertEquals(1, bo.buscarUsuarios("bruno@", carla).size());
+    }
+
+    @Test
+    void buscaNaoDeveTrazerQuemEstaBuscando() throws CutucaException {
+        UsuarioVO ana = bo.cadastrar("Ana", "ana@email.com", "123456");
+
+        assertTrue(bo.buscarUsuarios("ana", ana).isEmpty());
+    }
+
+    @Test
+    void termoComMenosDe2LetrasDeveSerRecusado() throws CutucaException {
+        UsuarioVO ana = bo.cadastrar("Ana", "ana@email.com", "123456");
+
+        assertThrows(ValidacaoException.class, () -> bo.buscarUsuarios("a", ana));
     }
 }

@@ -21,6 +21,8 @@ public class UsuarioDAO implements GenericDAO<UsuarioVO, Long> {
 
     private static final String SQL_INSERIR
             = "INSERT INTO usuario (nome, email, senha_hash, data_cadastro) VALUES (?, ?, ?, ?)";
+    private static final String SQL_BUSCAR_POR_NOME_OU_EMAIL
+            = "SELECT id, nome, email, senha_hash, data_cadastro FROM usuario " + "WHERE LOWER(nome) LIKE ? OR email LIKE ? ORDER BY nome";
     private static final String SQL_BUSCAR_POR_ID
             = "SELECT id, nome, email, senha_hash, data_cadastro FROM usuario WHERE id = ?";
     private static final String SQL_BUSCAR_POR_EMAIL
@@ -118,6 +120,25 @@ public class UsuarioDAO implements GenericDAO<UsuarioVO, Long> {
 
     public Optional<UsuarioVO> buscarPorEmail(String email) throws PersistenciaException {
         return buscarUm(SQL_BUSCAR_POR_EMAIL, email.trim().toLowerCase());
+    }
+
+    public List<UsuarioVO> buscarPorNomeOuEmail(String termo) throws PersistenciaException {
+        String padrao = "%" + termo.trim().toLowerCase() + "%";
+        List<UsuarioVO> encontrados = new ArrayList<>();
+        try (Connection conexao = fabrica.getConnection();
+             PreparedStatement comando = conexao.prepareStatement(SQL_BUSCAR_POR_NOME_OU_EMAIL)) {
+
+            comando.setString(1, padrao);
+            comando.setString(2, padrao);
+            try (ResultSet resultado = comando.executeQuery()) {
+                while (resultado.next()) {
+                    encontrados.add(mapear(resultado));
+                }
+            }
+            return encontrados;
+        } catch (SQLException e) {
+            throw new PersistenciaException("Erro ao buscar usuários.", e);
+        }
     }
 
     public void salvarDiasDescanso(Long usuarioId, Set<DayOfWeek> dias) throws PersistenciaException {

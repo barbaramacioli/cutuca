@@ -2,6 +2,7 @@ package br.edu.proo.cutuca.bo;
 
 import java.time.DayOfWeek;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -84,6 +85,17 @@ public class UsuarioBO {
             usuario.setDiasDescanso(anteriores);
             throw e;
         }
+    }
+
+    public List<UsuarioVO> buscarUsuarios(String termo, UsuarioVO quemBusca)
+            throws ValidacaoException, PersistenciaException {
+
+        if (termo == null || termo.trim().length() < 2) {
+            throw new ValidacaoException("Digite pelo menos 2 letras para buscar.");
+        }
+        return usuarioDAO.buscarPorNomeOuEmail(termo).stream()
+                .filter(u -> !u.equals(quemBusca))
+                .toList();
     }
 
     private void validarNome(String nome) throws ValidacaoException {
