@@ -1,17 +1,16 @@
 package br.edu.proo.cutuca.view;
 
 import java.awt.BorderLayout;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -55,9 +54,12 @@ public class TelaPrincipal extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(new BorderLayout(10, 10));
         add(montarTopo(), BorderLayout.NORTH);
-        add(montarCheckIn(), BorderLayout.CENTER);
-        add(montarAmigos(), BorderLayout.EAST);
-        add(montarHistorico(), BorderLayout.SOUTH);
+
+        JPanel secoes = new JPanel(new GridLayout(2, 1, 0, 10));
+        secoes.setBorder(BorderFactory.createEmptyBorder(0, 15, 15, 15));
+        secoes.add(montarCheckIns());
+        secoes.add(montarAmigos());
+        add(secoes, BorderLayout.CENTER);
 
         atualizarTela();
         pack();
@@ -71,13 +73,14 @@ public class TelaPrincipal extends JFrame {
         JLabel saudacao = new JLabel("Olá, " + usuario.getNome() + "!");
         saudacao.setFont(saudacao.getFont().deriveFont(Font.BOLD, 18f));
 
+        JButton botaoGrupos = new JButton("Grupos");
+        botaoGrupos.addActionListener(e -> {
+            new TelaGrupos(this, usuario).setVisible(true);
+            atualizarTela(); // amizades podem ter mudado na tela de grupos
+        });
+
         JButton botaoDescanso = new JButton("Dias de descanso");
         botaoDescanso.addActionListener(e -> new TelaDiasDescanso(this, usuario).setVisible(true));
-
-        JButton botaoGrupos = new JButton("Grupos");
-        botaoGrupos.addActionListener(e -> { new TelaGrupos(this, usuario).setVisible(true);
-            atualizarTela();
-        });
 
         JButton botaoSair = new JButton("Sair");
         botaoSair.addActionListener(e -> sair());
@@ -92,35 +95,34 @@ public class TelaPrincipal extends JFrame {
         return painel;
     }
 
-    private JPanel montarCheckIn() {
-        JPanel painel = new JPanel();
-        painel.setLayout(new BoxLayout(painel, BoxLayout.Y_AXIS));
-        painel.setBorder(BorderFactory.createTitledBorder("Check-in do dia"));
-
-        rotuloStatus.setAlignmentX(Component.CENTER_ALIGNMENT);
-        botaoCheckIn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        rotuloTotalMes.setAlignmentX(Component.CENTER_ALIGNMENT);
+    private JPanel montarCheckIns() {
+        rotuloStatus.setFont(rotuloStatus.getFont().deriveFont(Font.BOLD, 14f));
         botaoCheckIn.addActionListener(e -> fazerCheckIn());
 
-        painel.add(rotuloStatus);
-        painel.add(botaoCheckIn);
-        painel.add(rotuloTotalMes);
+        JPanel textos = new JPanel(new GridLayout(0, 1, 0, 4));
+        textos.add(rotuloStatus);
+        textos.add(rotuloTotalMes);
+
+        JPanel resumo = new JPanel(new BorderLayout(10, 0));
+        resumo.setBorder(BorderFactory.createEmptyBorder(5, 5, 10, 5));
+        resumo.add(textos, BorderLayout.CENTER);
+        resumo.add(botaoCheckIn, BorderLayout.EAST);
+
+        JList<String> lista = new JList<>(modeloHistorico);
+        JScrollPane rolagem = new JScrollPane(lista);
+        rolagem.setPreferredSize(new Dimension(580, 150));
+
+        JPanel painel = new JPanel(new BorderLayout(5, 5));
+        painel.setBorder(BorderFactory.createTitledBorder("Meus check-ins"));
+        painel.add(resumo, BorderLayout.NORTH);
+        painel.add(rolagem, BorderLayout.CENTER);
         return painel;
     }
 
     private JPanel montarAmigos() {
-        JPanel painel = new JPanel(new BorderLayout(5, 5));
-        painel.setBorder(BorderFactory.createTitledBorder("Meus amigos"));
-
         listaAmigos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         JScrollPane rolagem = new JScrollPane(listaAmigos);
-        rolagem.setPreferredSize(new Dimension(320, 200));
-
-        JButton botaoMuralAmigo = new JButton("Abrir mural do amigo");
-        botaoMuralAmigo.addActionListener(e -> abrirMuralDoAmigo());
-
-        JButton botaoMeuMural = new JButton("Meu mural");
-        botaoMeuMural.addActionListener(e -> new TelaMural(this, usuario, usuario).setVisible(true));
+        rolagem.setPreferredSize(new Dimension(580, 150));
 
         JButton botaoGerenciar = new JButton("Adicionar ou remover amigos");
         botaoGerenciar.addActionListener(e -> {
@@ -128,22 +130,22 @@ public class TelaPrincipal extends JFrame {
             atualizarTela();
         });
 
-        JPanel botoes = new JPanel(new GridLayout(0, 1, 5, 5));
+        JButton botaoMuralAmigo = new JButton("Abrir mural do amigo");
+        botaoMuralAmigo.addActionListener(e -> abrirMuralDoAmigo());
+
+        JButton botaoMeuMural = new JButton("Meu mural");
+        botaoMeuMural.addActionListener(e -> new TelaMural(this, usuario, usuario).setVisible(true));
+
+        JPanel botoes = new JPanel(new GridLayout(1, 0, 8, 0));
         botoes.add(botaoGerenciar);
         botoes.add(botaoMuralAmigo);
         botoes.add(botaoMeuMural);
 
+        JPanel painel = new JPanel(new BorderLayout(5, 5));
+        painel.setBorder(BorderFactory.createTitledBorder("Meus amigos"));
         painel.add(rolagem, BorderLayout.CENTER);
         painel.add(botoes, BorderLayout.SOUTH);
         return painel;
-    }
-
-    private JScrollPane montarHistorico() {
-        JList<String> lista = new JList<>(modeloHistorico);
-        JScrollPane rolagem = new JScrollPane(lista);
-        rolagem.setBorder(BorderFactory.createTitledBorder("Meus check-ins"));
-        rolagem.setPreferredSize(new Dimension(350, 200));
-        return rolagem;
     }
 
     private void fazerCheckIn() {
@@ -174,18 +176,25 @@ public class TelaPrincipal extends JFrame {
         try {
             boolean feitoHoje = checkInBO.fezCheckInHoje(usuario);
             rotuloStatus.setText(feitoHoje
-                    ? "Check-in de hoje feito!"
+                    ? "Check-in de hoje feito. Bom treino!"
                     : "Você ainda não fez check-in hoje.");
             botaoCheckIn.setEnabled(!feitoHoje);
+            botaoCheckIn.setText(feitoHoje ? "Feito hoje" : "Fazer check-in");
 
-            rotuloTotalMes.setText("Check-ins este mês: " + checkInBO.totalNoMesAtual(usuario));
+            int totalMes = checkInBO.totalNoMesAtual(usuario);
+            rotuloTotalMes.setText("Neste mês: " + totalMes + (totalMes == 1 ? " check-in" : " check-ins"));
 
             List<CheckInVO> historico = checkInBO.historico(usuario);
+            LocalDate hoje = LocalDate.now();
             modeloHistorico.clear();
             for (CheckInVO checkIn : historico) {
-                modeloHistorico.addElement(checkIn.getData().format(FORMATO_DATA)
-                        + " às " + checkIn.getHora().format(FORMATO_HORA));
+                String dia = checkIn.ehDoDia(hoje) ? "Hoje" : checkIn.getData().format(FORMATO_DATA);
+                modeloHistorico.addElement(dia + "  ·  " + checkIn.getHora().format(FORMATO_HORA));
             }
+            if (historico.isEmpty()) {
+                modeloHistorico.addElement("Nenhum check-in ainda. Que tal começar hoje?");
+            }
+
             atualizarAmigos();
         } catch (ValidacaoException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(),
