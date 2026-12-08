@@ -1,12 +1,13 @@
 package br.edu.proo.cutuca.view;
 
-import java.awt.BorderLayout;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
+import br.edu.proo.cutuca.bo.AmizadeBO;
+import br.edu.proo.cutuca.bo.CheckInBO;
+import br.edu.proo.cutuca.exception.CheckInDuplicadoException;
+import br.edu.proo.cutuca.exception.PersistenciaException;
+import br.edu.proo.cutuca.exception.ValidacaoException;
+import br.edu.proo.cutuca.util.Sessao;
+import br.edu.proo.cutuca.vo.CheckInVO;
+import br.edu.proo.cutuca.vo.UsuarioVO;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -18,14 +19,16 @@ import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-
-import br.edu.proo.cutuca.bo.CheckInBO;
-import br.edu.proo.cutuca.exception.CheckInDuplicadoException;
-import br.edu.proo.cutuca.exception.PersistenciaException;
-import br.edu.proo.cutuca.exception.ValidacaoException;
-import br.edu.proo.cutuca.util.Sessao;
-import br.edu.proo.cutuca.vo.CheckInVO;
-import br.edu.proo.cutuca.vo.UsuarioVO;
+import javax.swing.ListSelectionModel;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 public class TelaPrincipal extends JFrame {
 
@@ -33,12 +36,16 @@ public class TelaPrincipal extends JFrame {
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
 
     private final CheckInBO checkInBO = new CheckInBO();
+    private final AmizadeBO amizadeBO = new AmizadeBO();
     private final UsuarioVO usuario;
 
     private final JLabel rotuloStatus = new JLabel();
     private final JLabel rotuloTotalMes = new JLabel();
     private final JButton botaoCheckIn = new JButton("Fazer check-in");
     private final DefaultListModel<String> modeloHistorico = new DefaultListModel<>();
+    private final DefaultListModel<String> modeloAmigos = new DefaultListModel<>();
+    private final JList<String> listaAmigos = new JList<>(modeloAmigos);
+    private final List<UsuarioVO> amigosExibidos = new ArrayList<>();
 
     public TelaPrincipal(UsuarioVO usuario) {
         super("Cutuca");
@@ -48,6 +55,7 @@ public class TelaPrincipal extends JFrame {
         setLayout(new BorderLayout(10, 10));
         add(montarTopo(), BorderLayout.NORTH);
         add(montarCheckIn(), BorderLayout.CENTER);
+        add(montarAmigos(), BorderLayout.EAST);
         add(montarHistorico(), BorderLayout.SOUTH);
 
         atualizarTela();
@@ -73,7 +81,7 @@ public class TelaPrincipal extends JFrame {
         botoes.add(botaoSair);
 
         painel.add(saudacao, BorderLayout.WEST);
-        painel.add(botaoSair, BorderLayout.EAST);
+        painel.add(botoes, BorderLayout.EAST);
         return painel;
     }
 
@@ -90,6 +98,28 @@ public class TelaPrincipal extends JFrame {
         painel.add(rotuloStatus);
         painel.add(botaoCheckIn);
         painel.add(rotuloTotalMes);
+        return painel;
+    }
+
+    private JPanel montarAmigos() {
+        JPanel painel = new JPanel(new BorderLayout(5, 5));
+        painel.setBorder(BorderFactory.createTitledBorder("Meus amigos"));
+
+        listaAmigos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane rolagem = new JScrollPane(listaAmigos);
+        rolagem.setPreferredSize(new Dimension(320, 200));
+
+        JButton botaoMuralAmigo = new JButton("Abrir mural do amigo");
+        botaoMuralAmigo.addActionListener(e -> abrirMuralDoAmigo());
+        JButton botaoMeuMural = new JButton("Meu mural");
+        botaoMeuMural.addActionListener(e -> new TelaMural(this, usuario, usuario).setVisible(true));
+
+        JPanel botoes = new JPanel(new GridLayout(0, 1, 5, 5));
+        botoes.add(botaoMuralAmigo);
+        botoes.add(botaoMeuMural);
+
+        painel.add(rolagem, BorderLayout.CENTER);
+        painel.add(botoes, BorderLayout.SOUTH);
         return painel;
     }
 
@@ -115,6 +145,16 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    private void abrirMuralDoAmigo() {
+        int posicao = listaAmigos.getSelectedIndex();
+        if (posicao < 0 || posicao >= amigosExibidos.size()) {
+            JOptionPane.showMessageDialog(this, "Escolha um amigo na lista.",
+                    "Mural", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        new TelaMural(this, usuario, amigosExibidos.get(posicao)).setVisible(true);
+    }
+
     private void atualizarTela() {
         try {
             boolean feitoHoje = checkInBO.fezCheckInHoje(usuario);
@@ -131,11 +171,26 @@ public class TelaPrincipal extends JFrame {
                 modeloHistorico.addElement(checkIn.getData().format(FORMATO_DATA)
                         + " às " + checkIn.getHora().format(FORMATO_HORA));
             }
+            atualizarAmigos();
         } catch (ValidacaoException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(),
                     "Sessão", JOptionPane.WARNING_MESSAGE);
         } catch (PersistenciaException e) {
             mostrarErroBanco();
+        }
+    }
+
+    private void atualizarAmigos() throws ValidacaoException, PersistenciaException {
+        modeloAmigos.clear();
+        amigosExibidos.clear();
+        for (UsuarioVO amigo : amizadeBO.listarAmigos(usuario)) {
+            boolean treinou = checkInBO.fezCheckInHoje(amigo);
+            modeloAmigos.addElement(amigo.getNome()
+                    + (treinou ? "  ·  já treinou hoje" : "  ·  ainda não treinou (cutuque!)"));
+            amigosExibidos.add(amigo);
+        }
+        if (amigosExibidos.isEmpty()) {
+            modeloAmigos.addElement("Você ainda não tem amigos no Cutuca.");
         }
     }
 
