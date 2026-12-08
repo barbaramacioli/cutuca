@@ -2,10 +2,12 @@ package br.edu.proo.cutuca.dao;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -117,5 +119,15 @@ class RecadoDAOTest {
 
         assertTrue(dao.buscarPorId(salvo.getId()).isEmpty());
         assertTrue(dao.listarTodos().isEmpty());
+    }
+
+    @Test
+    void existeRecadoNoDiaDeveOlharAutorDestinatarioEDia() throws PersistenciaException {
+        recado(ana, bruno, "Bom dia!", MANHA);
+        LocalDate dia = MANHA.toLocalDate();
+
+        assertTrue(dao.existeRecadoNoDia(ana.getId(), bruno.getId(), dia));
+        assertFalse(dao.existeRecadoNoDia(bruno.getId(), ana.getId(), dia));
+        assertFalse(dao.existeRecadoNoDia(ana.getId(), bruno.getId(), dia.plusDays(1)));
     }
 }

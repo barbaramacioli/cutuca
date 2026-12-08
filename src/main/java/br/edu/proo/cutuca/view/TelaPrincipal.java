@@ -1,13 +1,14 @@
 package br.edu.proo.cutuca.view;
 
-import br.edu.proo.cutuca.bo.AmizadeBO;
-import br.edu.proo.cutuca.bo.CheckInBO;
-import br.edu.proo.cutuca.exception.CheckInDuplicadoException;
-import br.edu.proo.cutuca.exception.PersistenciaException;
-import br.edu.proo.cutuca.exception.ValidacaoException;
-import br.edu.proo.cutuca.util.Sessao;
-import br.edu.proo.cutuca.vo.CheckInVO;
-import br.edu.proo.cutuca.vo.UsuarioVO;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -20,15 +21,15 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
-import java.awt.BorderLayout;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
+
+import br.edu.proo.cutuca.bo.AmizadeBO;
+import br.edu.proo.cutuca.bo.CheckInBO;
+import br.edu.proo.cutuca.exception.CheckInDuplicadoException;
+import br.edu.proo.cutuca.exception.PersistenciaException;
+import br.edu.proo.cutuca.exception.ValidacaoException;
+import br.edu.proo.cutuca.util.Sessao;
+import br.edu.proo.cutuca.vo.CheckInVO;
+import br.edu.proo.cutuca.vo.UsuarioVO;
 
 public class TelaPrincipal extends JFrame {
 
@@ -74,7 +75,9 @@ public class TelaPrincipal extends JFrame {
         botaoDescanso.addActionListener(e -> new TelaDiasDescanso(this, usuario).setVisible(true));
 
         JButton botaoGrupos = new JButton("Grupos");
-        botaoGrupos.addActionListener(e -> new TelaGrupos(this, usuario).setVisible(true));
+        botaoGrupos.addActionListener(e -> { new TelaGrupos(this, usuario).setVisible(true);
+            atualizarTela();
+        });
 
         JButton botaoSair = new JButton("Sair");
         botaoSair.addActionListener(e -> sair());

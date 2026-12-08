@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -16,8 +17,12 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
 import br.edu.proo.cutuca.bo.RecadoBO;
+import br.edu.proo.cutuca.exception.AmigoEmDiaDeDescansoException;
+import br.edu.proo.cutuca.exception.AmigoJaFezCheckInException;
 import br.edu.proo.cutuca.exception.CutucaException;
+import br.edu.proo.cutuca.exception.JaCutucouHojeException;
 import br.edu.proo.cutuca.exception.PersistenciaException;
+import br.edu.proo.cutuca.exception.SemConexaoException;
 import br.edu.proo.cutuca.exception.ValidacaoException;
 import br.edu.proo.cutuca.vo.PublicacaoVO;
 import br.edu.proo.cutuca.vo.RecadoVO;
@@ -89,13 +94,12 @@ public class TelaMural extends JDialog {
             areaMural.setCaretPosition(0);
 
             if (!ehMeuMural()) {
-                boolean podeCutucar = recadoBO.podeCutucar(leitor, donoDoMural);
+                Optional<String> motivo = recadoBO.motivoParaNaoCutucar(leitor, donoDoMural);
+                boolean podeCutucar = motivo.isEmpty();
                 campoRecado.setEnabled(podeCutucar);
                 botaoCutucar.setEnabled(podeCutucar);
-                rotuloAviso.setText(podeCutucar
-                        ? donoDoMural.getNome() + " ainda não treinou hoje. Hora da cutucada!"
-                        : "Hoje não dá para cobrar " + donoDoMural.getNome()
-                                + ": já treinou, está de descanso ou vocês não são amigos.");
+                rotuloAviso.setText(motivo.orElse(
+                        donoDoMural.getNome() + " ainda não treinou hoje. Hora da cutucada!"));
             }
         } catch (ValidacaoException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Mural", JOptionPane.WARNING_MESSAGE);
@@ -108,14 +112,29 @@ public class TelaMural extends JDialog {
         try {
             recadoBO.escreverRecado(leitor, donoDoMural, campoRecado.getText());
             campoRecado.setText("");
-            atualizar();
             JOptionPane.showMessageDialog(this, "Cutucada enviada!");
+        } catch (SemConexaoException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Vocês não são amigos",
+                    JOptionPane.WARNING_MESSAGE);
+        } catch (AmigoJaFezCheckInException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Já treinou hoje",
+                    JOptionPane.INFORMATION_MESSAGE);
+        } catch (AmigoEmDiaDeDescansoException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Dia de descanso",
+                    JOptionPane.INFORMATION_MESSAGE);
+        } catch (JaCutucouHojeException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Cutucada já enviada",
+                    JOptionPane.INFORMATION_MESSAGE);
+        } catch (ValidacaoException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Recado inválido",
+                    JOptionPane.WARNING_MESSAGE);
         } catch (PersistenciaException e) {
             mostrarErroBanco();
         } catch (CutucaException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Não foi possível cutucar",
                     JOptionPane.WARNING_MESSAGE);
         }
+        atualizar();
     }
 
     static String montarTexto(List<? extends PublicacaoVO> publicacoes) {

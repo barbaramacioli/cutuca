@@ -62,7 +62,7 @@ public class TelaLogin extends JFrame {
             dispose();
         } catch (CredenciaisInvalidasException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(),
-                    "Não foi possível entrar", JOptionPane.WARNING_MESSAGE);
+                    "Não foi possível fazer login", JOptionPane.WARNING_MESSAGE);
             campoSenha.setText("");
         } catch (PersistenciaException e) {
             JOptionPane.showMessageDialog(this, "Erro ao acessar o banco de dados.",

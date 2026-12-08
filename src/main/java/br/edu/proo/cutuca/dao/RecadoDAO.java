@@ -40,6 +40,8 @@ public class RecadoDAO implements GenericDAO<RecadoVO, Long> {
             "UPDATE recado SET texto = ? WHERE id = ?";
     private static final String SQL_EXCLUIR =
             "DELETE FROM recado WHERE id = ?";
+    private static final String SQL_EXISTE_RECADO_NO_DIA =
+            "SELECT 1 FROM recado WHERE autor_id = ? AND destinatario_id = ? " + "AND data_hora >= ? AND data_hora < ?";
 
     private final ConnectionFactory fabrica = ConnectionFactory.getInstance();
 
@@ -132,6 +134,23 @@ public class RecadoDAO implements GenericDAO<RecadoVO, Long> {
             }
         } catch (SQLException e) {
             throw new PersistenciaException("Erro ao listar o mural.", e);
+        }
+    }
+
+    public boolean existeRecadoNoDia(Long autorId, Long destinatarioId, LocalDate dia)
+            throws PersistenciaException {
+        try (Connection conexao = fabrica.getConnection();
+             PreparedStatement comando = conexao.prepareStatement(SQL_EXISTE_RECADO_NO_DIA)) {
+
+            comando.setLong(1, autorId);
+            comando.setLong(2, destinatarioId);
+            comando.setObject(3, dia.atStartOfDay());
+            comando.setObject(4, dia.plusDays(1).atStartOfDay());
+            try (ResultSet resultado = comando.executeQuery()) {
+                return resultado.next();
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaException("Erro ao verificar recado do dia.", e);
         }
     }
 

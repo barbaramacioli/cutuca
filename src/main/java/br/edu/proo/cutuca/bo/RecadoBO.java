@@ -4,11 +4,13 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import br.edu.proo.cutuca.bo.regra.RegraAmigoSemCheckIn;
 import br.edu.proo.cutuca.bo.regra.RegraDeRecado;
 import br.edu.proo.cutuca.bo.regra.RegraDiaDeDescanso;
 import br.edu.proo.cutuca.bo.regra.RegraSomenteAmigos;
+import br.edu.proo.cutuca.bo.regra.RegraUmaCutucadaPorDia;
 import br.edu.proo.cutuca.dao.RecadoDAO;
 import br.edu.proo.cutuca.exception.CutucaException;
 import br.edu.proo.cutuca.exception.PersistenciaException;
@@ -26,7 +28,7 @@ public class RecadoBO {
 
     public RecadoBO() {
         this(new RecadoDAO(),
-                List.of(new RegraSomenteAmigos(), new RegraAmigoSemCheckIn(), new RegraDiaDeDescanso()),
+                List.of(new RegraSomenteAmigos(), new RegraAmigoSemCheckIn(), new RegraDiaDeDescanso(), new RegraUmaCutucadaPorDia()),
                 Clock.systemDefaultZone());
     }
 
@@ -47,16 +49,21 @@ public class RecadoBO {
         return recadoDAO.inserir(recado);
     }
 
-    public boolean podeCutucar(UsuarioVO autor, UsuarioVO destinatario) throws PersistenciaException {
+    public Optional<String> motivoParaNaoCutucar(UsuarioVO autor, UsuarioVO destinatario)
+            throws PersistenciaException {
         try {
             validarUsuarios(autor, destinatario);
             aplicarRegras(autor, destinatario);
-            return true;
+            return Optional.empty();
         } catch (PersistenciaException e) {
             throw e;
         } catch (CutucaException e) {
-            return false;
+            return Optional.of(e.getMessage());
         }
+    }
+
+    public boolean podeCutucar(UsuarioVO autor, UsuarioVO destinatario) throws PersistenciaException {
+        return motivoParaNaoCutucar(autor, destinatario).isEmpty();
     }
 
     public List<RecadoVO> listarMural(UsuarioVO usuario) throws ValidacaoException, PersistenciaException {

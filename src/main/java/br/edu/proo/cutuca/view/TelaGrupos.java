@@ -1,11 +1,17 @@
 package br.edu.proo.cutuca.view;
 
-import br.edu.proo.cutuca.bo.GrupoBO;
-import br.edu.proo.cutuca.exception.MembroDuplicadoException;
-import br.edu.proo.cutuca.exception.PersistenciaException;
-import br.edu.proo.cutuca.exception.ValidacaoException;
-import br.edu.proo.cutuca.vo.GrupoVO;
-import br.edu.proo.cutuca.vo.UsuarioVO;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
@@ -20,30 +26,33 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+
+import br.edu.proo.cutuca.bo.AmizadeBO;
+import br.edu.proo.cutuca.bo.GrupoBO;
+import br.edu.proo.cutuca.exception.MembroDuplicadoException;
+import br.edu.proo.cutuca.exception.PersistenciaException;
+import br.edu.proo.cutuca.exception.SemConexaoException;
+import br.edu.proo.cutuca.exception.ValidacaoException;
+import br.edu.proo.cutuca.vo.GrupoVO;
+import br.edu.proo.cutuca.vo.UsuarioVO;
 
 public class TelaGrupos extends JDialog {
 
-    private static final DateTimeFormatter FORMATO_MES =
-            DateTimeFormatter.ofPattern("MMMM 'de' yyyy", Locale.of("pt", "BR"));
+    private static final DateTimeFormatter FORMATO_MES
+            = DateTimeFormatter.ofPattern("MMMM 'de' yyyy", Locale.of("pt", "BR"));
 
     private final GrupoBO grupoBO = new GrupoBO();
     private final UsuarioVO usuario;
+    private final AmizadeBO amizadeBO = new AmizadeBO();
 
     private final DefaultListModel<String> modeloGrupos = new DefaultListModel<>();
     private final JList<String> listaGrupos = new JList<>(modeloGrupos);
     private final List<GrupoVO> grupos = new ArrayList<>();
+    private final DefaultListModel<String> modeloMembros = new DefaultListModel<>();
+    private final JList<String> listaMembros = new JList<>(modeloMembros);
+    private final List<UsuarioVO> membros = new ArrayList<>();
+    private final Set<UsuarioVO> meusAmigos = new HashSet<>();
+    private final JButton botaoAmizade = new JButton("Adicionar amigo");
 
     private final JLabel rotuloGrupo = new JLabel();
     private final JTextArea areaRanking = criarArea(7);
@@ -61,6 +70,7 @@ public class TelaGrupos extends JDialog {
         setLayout(new BorderLayout(10, 10));
         add(montarListaDeGrupos(), BorderLayout.WEST);
         add(montarDetalhes(), BorderLayout.CENTER);
+        add(montarMembros(), BorderLayout.EAST);
 
         atualizarGrupos(null);
         mostrarGrupo();
@@ -118,6 +128,28 @@ public class TelaGrupos extends JDialog {
         return painel;
     }
 
+    private JPanel montarMembros() {
+        listaMembros.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        listaMembros.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                atualizarBotaoAmizade();
+            }
+        });
+        JScrollPane rolagem = new JScrollPane(listaMembros);
+        rolagem.setPreferredSize(new Dimension(220, 400));
+
+        botaoAmizade.setEnabled(false);
+        botaoAmizade.addActionListener(e -> alternarAmizade());
+
+        JPanel painel = new JPanel(new BorderLayout(5, 5));
+        painel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(10, 0, 10, 10),
+                BorderFactory.createTitledBorder("Membros")));
+        painel.add(rolagem, BorderLayout.CENTER);
+        painel.add(botaoAmizade, BorderLayout.SOUTH);
+        return painel;
+    }
+
     private static JTextArea criarArea(int linhas) {
         JTextArea area = new JTextArea(linhas, 40);
         area.setEditable(false);
@@ -166,6 +198,9 @@ public class TelaGrupos extends JDialog {
             areaRanking.setText("");
             areaMural.setText("");
             habilitarAcoes(false, false);
+            modeloMembros.clear();
+            membros.clear();
+            atualizarBotaoAmizade();
             return;
         }
         try {
@@ -177,6 +212,7 @@ public class TelaGrupos extends JDialog {
             areaRanking.setCaretPosition(0);
             areaMural.setText(TelaMural.montarTexto(grupoBO.listarMural(grupo)));
             areaMural.setCaretPosition(0);
+            mostrarMembros(grupo);
 
             habilitarAcoes(true, participa);
         } catch (ValidacaoException e) {
@@ -208,6 +244,36 @@ public class TelaGrupos extends JDialog {
             posicao++;
         }
         return texto.toString();
+    }
+
+    private void mostrarMembros(GrupoVO grupo) throws ValidacaoException, PersistenciaException {
+        meusAmigos.clear();
+        meusAmigos.addAll(amizadeBO.listarAmigos(usuario));
+
+        modeloMembros.clear();
+        membros.clear();
+        for (UsuarioVO membro : grupo.getMembros()) {
+            String marca = "";
+            if (membro.equals(usuario)) {
+                marca = "  (você)";
+            } else if (meusAmigos.contains(membro)) {
+                marca = "  (seu amigo)";
+            }
+            modeloMembros.addElement(membro.getNome() + marca);
+            membros.add(membro);
+        }
+        atualizarBotaoAmizade();
+    }
+
+    private void atualizarBotaoAmizade() {
+        UsuarioVO membro = membroSelecionado();
+        if (membro == null || membro.equals(usuario)) {
+            botaoAmizade.setText("Adicionar amigo");
+            botaoAmizade.setEnabled(false);
+            return;
+        }
+        botaoAmizade.setEnabled(true);
+        botaoAmizade.setText(meusAmigos.contains(membro) ? "Remover amigo" : "Adicionar amigo");
     }
 
     private void criar() {
@@ -289,12 +355,49 @@ public class TelaGrupos extends JDialog {
         }
     }
 
+    private void alternarAmizade() {
+        UsuarioVO membro = membroSelecionado();
+        GrupoVO grupo = selecionado();
+        if (membro == null || grupo == null || membro.equals(usuario)) {
+            return;
+        }
+        try {
+            if (meusAmigos.contains(membro)) {
+                int resposta = JOptionPane.showConfirmDialog(this,
+                        "Remover " + membro.getNome() + " dos seus amigos?",
+                        "Remover amigo", JOptionPane.YES_NO_OPTION);
+                if (resposta != JOptionPane.YES_OPTION) {
+                    return;
+                }
+                amizadeBO.remover(usuario, membro);
+            } else {
+                amizadeBO.adicionar(usuario, membro);
+                JOptionPane.showMessageDialog(this, membro.getNome() + " agora é seu amigo!");
+            }
+            int posicao = listaMembros.getSelectedIndex();
+            mostrarMembros(grupo);
+            listaMembros.setSelectedIndex(posicao); // mantém o mesmo membro selecionado
+        } catch (ValidacaoException | SemConexaoException e) {
+            avisar(e.getMessage());
+        } catch (PersistenciaException e) {
+            mostrarErroBanco();
+        }
+    }
+
     private GrupoVO selecionado() {
         int posicao = listaGrupos.getSelectedIndex();
         if (posicao < 0 || posicao >= grupos.size()) {
             return null;
         }
         return grupos.get(posicao);
+    }
+
+    private UsuarioVO membroSelecionado() {
+        int posicao = listaMembros.getSelectedIndex();
+        if (posicao < 0 || posicao >= membros.size()) {
+            return null;
+        }
+        return membros.get(posicao);
     }
 
     private void avisar(String mensagem) {
