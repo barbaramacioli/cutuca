@@ -59,8 +59,7 @@ public class UsuarioBO {
         return usuario;
     }
 
-    public void definirDiasDescanso(UsuarioVO usuario, Set<DayOfWeek> dias)
-            throws ValidacaoException, PersistenciaException {
+    public void definirDiasDescanso(UsuarioVO usuario, Set<DayOfWeek> dias) throws ValidacaoException, PersistenciaException {
         if (usuario == null || usuario.getId() == null) {
             throw new ValidacaoException("Usuário não encontrado");
         }
@@ -72,13 +71,13 @@ public class UsuarioBO {
         if (dias.size() == DayOfWeek.values().length) {
             throw new ValidacaoException("Escolha pelo menos um dia de treino na semana");
         }
-    
-        }
 
         Set<DayOfWeek> anteriores = EnumSet.noneOf(DayOfWeek.class);
+
         anteriores.addAll(usuario.getDiasDescanso());
 
         usuario.setDiasDescanso(dias);
+
         try {
             usuarioDAO.atualizar(usuario);
         } catch (PersistenciaException e) {
@@ -86,7 +85,7 @@ public class UsuarioBO {
             throw e;
         }
     }
-    
+
     private void validarNome(String nome) throws ValidacaoException {
         if (estaVazio(nome)) {
             throw new ValidacaoException("Informe o nome.");
