@@ -2,13 +2,16 @@ package br.edu.proo.cutuca.bo;
 
 import br.edu.proo.cutuca.dao.CheckInDAO;
 import br.edu.proo.cutuca.dao.GrupoDAO;
+import br.edu.proo.cutuca.dao.PostGrupoDAO;
 import br.edu.proo.cutuca.exception.MembroDuplicadoException;
 import br.edu.proo.cutuca.exception.PersistenciaException;
 import br.edu.proo.cutuca.exception.ValidacaoException;
 import br.edu.proo.cutuca.vo.GrupoVO;
+import br.edu.proo.cutuca.vo.PostGrupoVO;
 import br.edu.proo.cutuca.vo.UsuarioVO;
 
 import java.time.Clock;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.Collections;
 import java.util.Comparator;
@@ -20,17 +23,20 @@ public class GrupoBO {
 
     private static final int MAX_NOME = 100;
     private static final int MAX_DESCRICAO = 255;
+    private static final int MAX_POST = 280;
 
     private final GrupoDAO grupoDAO;
+    private final PostGrupoDAO postGrupoDAO;
     private final CheckInDAO checkInDAO;
     private final Clock relogio;
 
     public GrupoBO() {
-        this(new GrupoDAO(), new CheckInDAO(), Clock.systemDefaultZone());
+        this(new GrupoDAO(), new PostGrupoDAO(), new CheckInDAO(), Clock.systemDefaultZone());
     }
 
-    public GrupoBO(GrupoDAO grupoDAO, CheckInDAO checkInDAO, Clock relogio) {
+    public GrupoBO(GrupoDAO grupoDAO, PostGrupoDAO postGrupoDAO, CheckInDAO checkInDAO, Clock relogio) {
         this.grupoDAO = grupoDAO;
+        this.postGrupoDAO = postGrupoDAO;
         this.checkInDAO = checkInDAO;
         this.relogio = relogio;
     }
@@ -130,6 +136,30 @@ public class GrupoBO {
     public Map<UsuarioVO, Integer> rankingDoMesAtual(GrupoVO grupo)
             throws ValidacaoException, PersistenciaException {
         return rankingDoMes(grupo, YearMonth.now(relogio));
+    }
+
+    public PostGrupoVO publicar(UsuarioVO autor, GrupoVO grupo, String texto)
+            throws ValidacaoException, PersistenciaException {
+
+        validarUsuario(autor);
+        validarGrupo(grupo);
+        if (!grupoDAO.ehMembro(grupo.getId(), autor.getId())) {
+            throw new ValidacaoException("Só membros podem publicar no grupo " + grupo.getNome() + ".");
+        }
+        if (texto == null || texto.isBlank()) {
+            throw new ValidacaoException("Escreva o post.");
+        }
+        if (texto.trim().length() > MAX_POST) {
+            throw new ValidacaoException("O post pode ter no máximo " + MAX_POST + " caracteres.");
+        }
+
+        PostGrupoVO post = new PostGrupoVO(autor, grupo, texto.trim(), LocalDateTime.now(relogio));
+        return postGrupoDAO.inserir(post);
+    }
+
+    public List<PostGrupoVO> listarMural(GrupoVO grupo) throws ValidacaoException, PersistenciaException {
+        validarGrupo(grupo);
+        return postGrupoDAO.listarPorGrupo(grupo.getId());
     }
 
     private void validarUsuario(UsuarioVO usuario) throws ValidacaoException {

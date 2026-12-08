@@ -2,6 +2,7 @@ package br.edu.proo.cutuca.bo;
 
 import br.edu.proo.cutuca.dao.CheckInDAO;
 import br.edu.proo.cutuca.dao.GrupoDAO;
+import br.edu.proo.cutuca.dao.PostGrupoDAO;
 import br.edu.proo.cutuca.dao.UsuarioDAO;
 import br.edu.proo.cutuca.exception.CutucaException;
 import br.edu.proo.cutuca.exception.MembroDuplicadoException;
@@ -10,6 +11,7 @@ import br.edu.proo.cutuca.exception.ValidacaoException;
 import br.edu.proo.cutuca.util.BancoTeste;
 import br.edu.proo.cutuca.vo.CheckInVO;
 import br.edu.proo.cutuca.vo.GrupoVO;
+import br.edu.proo.cutuca.vo.PostGrupoVO;
 import br.edu.proo.cutuca.vo.UsuarioVO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +20,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.ZoneId;
@@ -45,7 +48,7 @@ class GrupoBOTest {
         BancoTeste.recriarTabelas();
         grupoDAO = new GrupoDAO();
         checkInDAO = new CheckInDAO();
-        bo = new GrupoBO(grupoDAO, checkInDAO, NOV_2026);
+        bo = new GrupoBO(grupoDAO, new PostGrupoDAO(), checkInDAO, NOV_2026);
 
         UsuarioDAO usuarioDAO = new UsuarioDAO();
         ana = usuarioDAO.inserir(new UsuarioVO("Ana", "ana@email.com", "hash"));
@@ -194,5 +197,44 @@ class GrupoBOTest {
         treinou(ana, YearMonth.of(2026, 11), 10, 11);
 
         assertEquals(2, bo.rankingDoMesAtual(grupo).get(ana));
+    }
+
+    @Test
+    void membroDevePublicarComTextoSemEspacosEHoraDoRelogio() throws CutucaException {
+        GrupoVO grupo = bo.criar(ana, "Corrida", null);
+
+        PostGrupoVO post = bo.publicar(ana, grupo, "  Bora correr!  ");
+
+        assertEquals("Bora correr!", post.getTexto());
+        assertEquals(LocalDateTime.now(NOV_2026).withNano(0), post.getDataHora());
+        assertEquals(1, bo.listarMural(grupo).size());
+    }
+
+    @Test
+    void quemNaoEMembroNaoPodePublicar() throws CutucaException {
+        GrupoVO grupo = bo.criar(ana, "Corrida", null);
+
+        ValidacaoException erro = assertThrows(ValidacaoException.class,
+                () -> bo.publicar(bruno, grupo, "Oi!"));
+
+        assertEquals("Só membros podem publicar no grupo Corrida.", erro.getMessage());
+    }
+
+    @Test
+    void postVazioOuGrandeDemaisDeveSerRecusado() throws CutucaException {
+        GrupoVO grupo = bo.criar(ana, "Corrida", null);
+
+        assertThrows(ValidacaoException.class, () -> bo.publicar(ana, grupo, "   "));
+        assertThrows(ValidacaoException.class, () -> bo.publicar(ana, grupo, "a".repeat(281)));
+    }
+
+    @Test
+    void ultimoMembroASairDeveApagarTambemOsPosts() throws CutucaException {
+        GrupoVO grupo = bo.criar(ana, "Corrida", null);
+        PostGrupoVO post = bo.publicar(ana, grupo, "Tchau!");
+
+        bo.sair(ana, grupo);
+
+        assertTrue(new PostGrupoDAO().buscarPorId(post.getId()).isEmpty());
     }
 }

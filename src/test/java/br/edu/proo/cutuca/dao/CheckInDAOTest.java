@@ -101,6 +101,15 @@ class CheckInDAOTest {
     }
 
     @Test
+    void listarTodosDeveTrazerOsCheckInsDeTodoMundo() throws PersistenciaException {
+        checkIn(ana, 3);
+        checkIn(ana, 4);
+        checkIn(bruno, 3);
+
+        assertEquals(3, dao.listarTodos().size());
+    }
+
+    @Test
     void listarPorUsuarioDeveVirDoMaisRecente() throws PersistenciaException {
         checkIn(ana, 5);
         checkIn(ana, 20);
@@ -110,6 +119,24 @@ class CheckInDAOTest {
 
         assertEquals(2, daAna.size());
         assertEquals(NOVEMBRO.atDay(20), daAna.get(0).getData());
+    }
+
+    @Test
+    void atualizarDeveMudarDataEHora() throws PersistenciaException {
+        CheckInVO salvo = checkIn(ana, 3);
+
+        dao.atualizar(new CheckInVO(salvo.getId(), ana, NOVEMBRO.atDay(4), LocalTime.of(18, 0)));
+
+        CheckInVO encontrado = dao.buscarPorId(salvo.getId()).orElseThrow();
+        assertEquals(NOVEMBRO.atDay(4), encontrado.getData());
+        assertEquals(LocalTime.of(18, 0), encontrado.getHora());
+    }
+
+    @Test
+    void atualizarCheckInInexistenteDeveLancarExcecao() {
+        CheckInVO fantasma = new CheckInVO(999L, ana, NOVEMBRO.atDay(4), LocalTime.of(18, 0));
+
+        assertThrows(PersistenciaException.class, () -> dao.atualizar(fantasma));
     }
 
     @Test

@@ -118,7 +118,7 @@ public class TelaMural extends JDialog {
         }
     }
 
-    private String montarTexto(List<? extends PublicacaoVO> publicacoes) {
+    static String montarTexto(List<? extends PublicacaoVO> publicacoes) {
         if (publicacoes.isEmpty()) {
             return "Nenhum recado por aqui ainda.";
         }

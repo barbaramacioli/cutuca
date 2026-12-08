@@ -74,7 +74,7 @@ public class TelaLogin extends JFrame {
         new TelaCadastro(this).setVisible(true);
     }
 
-    public void preencherEmail(String email) {
+    void preencherEmail(String email) {
         campoEmail.setText(email);
         campoSenha.requestFocusInWindow();
     }

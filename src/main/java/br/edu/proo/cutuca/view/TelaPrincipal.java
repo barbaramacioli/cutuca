@@ -73,10 +73,14 @@ public class TelaPrincipal extends JFrame {
         JButton botaoDescanso = new JButton("Dias de descanso");
         botaoDescanso.addActionListener(e -> new TelaDiasDescanso(this, usuario).setVisible(true));
 
+        JButton botaoGrupos = new JButton("Grupos");
+        botaoGrupos.addActionListener(e -> new TelaGrupos(this, usuario).setVisible(true));
+
         JButton botaoSair = new JButton("Sair");
         botaoSair.addActionListener(e -> sair());
 
         JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        botoes.add(botaoGrupos);
         botoes.add(botaoDescanso);
         botoes.add(botaoSair);
 

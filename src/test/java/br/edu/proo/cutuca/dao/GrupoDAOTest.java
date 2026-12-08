@@ -56,6 +56,25 @@ class GrupoDAOTest {
     }
 
     @Test
+    void listarTodosDeveOrdenarPorNomeETrazerMembros() throws PersistenciaException {
+        GrupoVO yoga = dao.inserir(new GrupoVO("Yoga", null));
+        dao.inserir(new GrupoVO("Corrida", null));
+        dao.adicionarMembro(yoga.getId(), ana.getId());
+
+        List<GrupoVO> grupos = dao.listarTodos();
+
+        assertEquals(List.of("Corrida", "Yoga"), grupos.stream().map(GrupoVO::getNome).toList());
+        assertTrue(grupos.get(1).ehMembro(ana));
+    }
+
+    @Test
+    void atualizarGrupoInexistenteDeveLancarExcecao() {
+        GrupoVO fantasma = new GrupoVO(999L, "Fantasma", null);
+
+        assertThrows(PersistenciaException.class, () -> dao.atualizar(fantasma));
+    }
+
+    @Test
     void removerMembroDeveTirarSoAquelaPessoa() throws PersistenciaException {
         GrupoVO grupo = dao.inserir(new GrupoVO("Turma das 6h", null));
         dao.adicionarMembro(grupo.getId(), ana.getId());

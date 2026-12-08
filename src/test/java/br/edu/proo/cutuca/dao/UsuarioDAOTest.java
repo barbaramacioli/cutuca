@@ -67,6 +67,18 @@ class UsuarioDAOTest {
     }
 
     @Test
+    void buscarPorNomeOuEmailDeveAcharPedacoDoNomeOuDoEmail() throws PersistenciaException {
+        dao.inserir(novoUsuario("Ana", "ana@email.com"));
+        dao.inserir(novoUsuario("Mariana", "mari@email.com"));
+        dao.inserir(novoUsuario("Bruno", "bruno@email.com"));
+
+        assertEquals(List.of("Ana", "Mariana"),
+                dao.buscarPorNomeOuEmail("ANA").stream().map(UsuarioVO::getNome).toList());
+        assertEquals(1, dao.buscarPorNomeOuEmail("bruno@").size());
+        assertTrue(dao.buscarPorNomeOuEmail("zzz").isEmpty());
+    }
+
+    @Test
     void listarTodosDeveOrdenarPorNome() throws PersistenciaException {
         dao.inserir(novoUsuario("Carla", "carla@email.com"));
         dao.inserir(novoUsuario("Ana", "ana@email.com"));

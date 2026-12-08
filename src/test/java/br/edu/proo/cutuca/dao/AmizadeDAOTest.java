@@ -43,6 +43,19 @@ class AmizadeDAOTest {
     }
 
     @Test
+    void listarTodosDeveTrazerTodasAsAmizades() throws PersistenciaException {
+        dao.inserir(new AmizadeVO(ana, bruno));
+        dao.inserir(new AmizadeVO(ana, carla));
+
+        assertEquals(2, dao.listarTodos().size());
+    }
+
+    @Test
+    void buscarPorIdInexistenteDeveVoltarVazio() throws PersistenciaException {
+        assertTrue(dao.buscarPorId(999L).isEmpty());
+    }
+
+    @Test
     void buscarPorIdDeveTrazerOsDoisUsuarios() throws PersistenciaException {
         AmizadeVO salva = dao.inserir(new AmizadeVO(ana, bruno));
 

@@ -69,6 +69,15 @@ class RecadoDAOTest {
     }
 
     @Test
+    void listarTodosDeveTrazerTodosDoMaisNovoParaOMaisAntigo() throws PersistenciaException {
+        recado(ana, bruno, "Bom dia!", MANHA);
+        recado(carla, ana, "Boa noite!", NOITE);
+
+        assertEquals(List.of("Boa noite!", "Bom dia!"),
+                dao.listarTodos().stream().map(RecadoVO::getTexto).toList());
+    }
+
+    @Test
     void listarPorMuralDeveTrazerSoOsRecadosDoDestinatarioDoMaisNovoParaOMaisAntigo()
             throws PersistenciaException {
         recado(ana, bruno, "Bom dia!", MANHA);
