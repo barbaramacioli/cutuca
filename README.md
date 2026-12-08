@@ -58,6 +58,12 @@ Também é possível rodar pelo VS Code, com o botão **Run** acima do método `
 mvn clean test
 ```
 
+### 6. Dados de exemplo
+
+``` mysql -u root cutuca < src/main/resources/seed.sql ```
+
+Essas seeds criam 5 usuários, check-ins, recados, grupos e ranking.
+
 Os testes usam o banco H2 em memória: não precisam do MySQL e não alteram os dados reais. Antes de cada teste, as tabelas são recriadas, então cada teste é independente dos outros.
 
 ## Arquitetura
