@@ -1,5 +1,8 @@
 package br.edu.proo.cutuca.bo;
 
+import java.time.DayOfWeek;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import br.edu.proo.cutuca.dao.UsuarioDAO;
@@ -56,6 +59,34 @@ public class UsuarioBO {
         return usuario;
     }
 
+    public void definirDiasDescanso(UsuarioVO usuario, Set<DayOfWeek> dias)
+            throws ValidacaoException, PersistenciaException {
+        if (usuario == null || usuario.getId() == null) {
+            throw new ValidacaoException("Usuário não encontrado");
+        }
+
+        if (dias == null) {
+            throw new ValidacaoException("Informe os dias de descanso");
+        }
+
+        if (dias.size() == DayOfWeek.values().length) {
+            throw new ValidacaoException("Escolha pelo menos um dia de treino na semana");
+        }
+    
+        }
+
+        Set<DayOfWeek> anteriores = EnumSet.noneOf(DayOfWeek.class);
+        anteriores.addAll(usuario.getDiasDescanso());
+
+        usuario.setDiasDescanso(dias);
+        try {
+            usuarioDAO.atualizar(usuario);
+        } catch (PersistenciaException e) {
+            usuario.setDiasDescanso(anteriores);
+            throw e;
+        }
+    }
+    
     private void validarNome(String nome) throws ValidacaoException {
         if (estaVazio(nome)) {
             throw new ValidacaoException("Informe o nome.");
