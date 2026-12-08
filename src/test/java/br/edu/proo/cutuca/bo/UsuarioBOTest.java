@@ -2,6 +2,9 @@ package br.edu.proo.cutuca.bo;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.DayOfWeek;
+import java.util.EnumSet;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -10,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import br.edu.proo.cutuca.dao.UsuarioDAO;
 import br.edu.proo.cutuca.exception.CredenciaisInvalidasException;
 import br.edu.proo.cutuca.exception.CutucaException;
 import br.edu.proo.cutuca.exception.EmailUtilizadoException;
@@ -95,5 +99,35 @@ class UsuarioBOTest {
                 () -> bo.autenticar("ninguem@email.com", "123456"));
 
         assertEquals("E-mail ou senha inválidos.", erro.getMessage());
+    }
+
+    @Test
+    void definirDiasDescansoDeveGravarNoBanco() throws CutucaException {
+        UsuarioVO ana = bo.cadastrar("Ana", "ana@email.com", "123456");
+
+        bo.definirDiasDescanso(ana, Set.of(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY));
+
+        UsuarioVO doBanco = new UsuarioDAO().buscarPorId(ana.getId()).orElseThrow();
+        assertEquals(Set.of(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY), doBanco.getDiasDescanso());
+    }
+
+    @Test
+    void semanaInteiraDeDescansoDeveSerRecusada() throws CutucaException {
+        UsuarioVO ana = bo.cadastrar("Ana", "ana@email.com", "123456");
+
+        ValidacaoException erro = assertThrows(ValidacaoException.class,
+                () -> bo.definirDiasDescanso(ana, EnumSet.allOf(DayOfWeek.class)));
+
+        assertEquals("Escolha pelo menos um dia de treino na semana", erro.getMessage());
+    }
+
+    @Test
+    void usuarioNaoSalvoNaoPodeDefinirDescanso() {
+        UsuarioVO naoSalvo = new UsuarioVO("Bia", "bia@email.com", "1234");
+
+        ValidacaoException erro = assertThrows(ValidacaoException.class,
+            () -> bo.definirDiasDescanso(naoSalvo, Set.of(DayOfWeek.MONDAY)));
+
+        assertNotNull(erro);
     }
 }
