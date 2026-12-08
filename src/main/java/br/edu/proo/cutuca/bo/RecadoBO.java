@@ -7,6 +7,7 @@ import java.util.List;
 
 import br.edu.proo.cutuca.bo.regra.RegraAmigoSemCheckIn;
 import br.edu.proo.cutuca.bo.regra.RegraDeRecado;
+import br.edu.proo.cutuca.bo.regra.RegraDiaDeDescanso;
 import br.edu.proo.cutuca.bo.regra.RegraSomenteAmigos;
 import br.edu.proo.cutuca.dao.RecadoDAO;
 import br.edu.proo.cutuca.exception.CutucaException;
@@ -25,7 +26,7 @@ public class RecadoBO {
 
     public RecadoBO() {
         this(new RecadoDAO(),
-                List.of(new RegraSomenteAmigos(), new RegraAmigoSemCheckIn()),
+                List.of(new RegraSomenteAmigos(), new RegraAmigoSemCheckIn(), new RegraDiaDeDescanso()),
                 Clock.systemDefaultZone());
     }
 
