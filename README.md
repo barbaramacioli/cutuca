@@ -42,7 +42,7 @@ O script `schema.sql` apaga e recria as tabelas, então pode ser rodado de novo 
 
 ### 3. Configurar a conexão
 
-Abra `src/main/resources/db.properties.example` e ajuste o usuário e a senha do seu MySQL. Após o ajustem, renomeie o arquivo removendo o .example.
+Abra `src/main/resources/db.properties.example` e ajuste o usuário e a senha do seu MySQL. Após o ajuste, renomeie o arquivo removendo o .example.
 
 ### 4. Executar a aplicação
 
