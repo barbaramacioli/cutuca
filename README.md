@@ -1,10 +1,15 @@
-# cutuca
-
 # Cutuca
 
 MVP de um app de check-in na academia onde os amigos cobram uns aos outros para ninguém faltar ao treino. Quem não fez check-in no dia pode receber recados no mural, no estilo dos recados do antigo Orkut. Nos grupos, um ranking mostra quem mais treinou no mês.
 
 Projeto final da disciplina de Programação Orientada a Objetos (PROO), curso de Sistemas de Informação do IFAL, com o professor Kenji Kamei.
+
+## Autora
+
+Bárbara Millena Moura Acioli, Sistemas de Informação, IFAL, 2026.
+
+## Link do repositório
+GitHub - ![https://github.com/barbaramacioli/cutuca]
 
 ## Funcionalidades
 
@@ -120,7 +125,3 @@ O `RecadoBO` guarda uma `List<RegraDeRecado>` e chama `validar` em cada uma, sem
 | Interfaces | `GenericDAO<T, ID>` e `RegraDeRecado` |
 | Coleções | `List` nas consultas dos DAOs; `Set` nos amigos, membros do grupo e dias de descanso; `Map` no ranking do grupo |
 | Exceções próprias | Uma exceção para cada regra violada, sem uso de `Exception` genérica |
-
-## Autora
-
-Bárbara Millena Moura Acioli, Sistemas de Informação, IFAL, 2026.
