@@ -105,9 +105,10 @@ A View nunca acessa o banco, e o DAO não tem regra de negócio. Assim, uma muda
 
 | Regra | O que verifica | Exceção |
 |---|---|---|
-| `RegraSomenteAmigos` | Autor e destinatário são amigos | `NaoSaoAmigosException` |
+| `RegraSomenteAmigos` | Autor e destinatário são amigos | `SemConexaoException` |
 | `RegraAmigoSemCheckIn` | O amigo ainda não fez check-in no dia | `AmigoJaFezCheckInException` |
 | `RegraDiaDeDescanso` | O dia não é de descanso do amigo | `AmigoEmDiaDeDescansoException` |
+| `RegraUmaCutucadaPorDia` | O autor ainda não deixou recado para esse amigo no mesmo dia (limite de uma cutucada por dia) | `JaCutucouHojeException` |
 
 O `RecadoBO` guarda uma `List<RegraDeRecado>` e chama `validar` em cada uma, sem saber qual regra é qual.
 
